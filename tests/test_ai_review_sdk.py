@@ -32,9 +32,7 @@ CONFIG = SimpleNamespace(
 
 class InterruptedStream(httpx2.AsyncByteStream):
     async def __aiter__(self):
-        yield b": stream opened
-
-"
+        yield b": stream opened" + bytes((10, 10))
         raise httpx2.ReadError("simulated interruption")
 
 
@@ -79,9 +77,7 @@ class AIReviewSDKTest(unittest.IsolatedAsyncioTestCase):
             return httpx2.Response(
                 200,
                 headers={"content-type": "text/event-stream"},
-                content=f"data: {json.dumps(event)}
-
-".encode(),
+                content=f"data: {json.dumps(event)}".encode() + bytes((10, 10)),
             )
 
         async def publish(_preview):
