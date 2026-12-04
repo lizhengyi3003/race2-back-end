@@ -321,7 +321,7 @@ AI 复核的专项测试与验收产物保留在本地，不随代码提交；�
 
 1. 在 `fore-end` 执行 `npm install`、`npm run build`，生成 `dist/`。
 2. 仓库 `wrangler.jsonc` 定义静态资源 Worker `race-fore-end`，资源目录为 `dist`；按 Cloudflare 的项目绑定配置部署构建产物。前端使用 Hash 路由。
-3. `src/api/index.ts` 默认将自定义域名指向 `https://api.intellicoretech.cn/api/v1`，将 `*.workers.dev` 预览指向 `https://api.intellicoretech.cn/dev/api/v1`。需要覆盖时，在构建前设置 `VITE_API_BASE_URL`。
+3. 前端默认使用同源 `/api/v1`；`assess.feichuan.ltd` 的 Worker 会转发到后端隧道。需要覆盖时，在构建前设置 `VITE_API_BASE_URL`。
 
 前端部署与 API 网关配置详见同级前台 [README](../fore-end/README.md)；网关源码存档在 `fore-end/cloudflare/intellicore-worker/`。
 
@@ -349,9 +349,9 @@ Compose 只向容器注入 `backend.environment` 中声明的变量，其他 `.e
 
 | 服务                 | 地址                                                                                    |
 | -------------------- | --------------------------------------------------------------------------------------- |
-| 竞赛前端（fore-end） | https://intellicoretech.cn （Cloudflare Workers 静态资源，Hash 路由）                   |
-| 后端 API             | https://api.intellicoretech.cn （Cloudflare Worker 网关 → 隧道 → 部署环境的后端端口） |
-| 管理平台             | https://backend.intellicoretech.cn/admin                                                |
+| 竞赛前端（fore-end） | https://assess.feichuan.ltd （Cloudflare Workers 静态资源，Hash 路由）                   |
+| 后端 API             | https://assess.feichuan.ltd/api/v1 （同源 Worker → assess-api.feichuan.ltd 隧道） |
+| 管理平台             | https://assess.feichuan.ltd/admin/                                                |
 
 ### 3. CI/CD 自动部署（GitHub Actions）
 
