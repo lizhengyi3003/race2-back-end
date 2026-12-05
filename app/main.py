@@ -26,6 +26,14 @@ from app.ml.training import load_active_model, run_training
 from app.services.ai_review_worker import running_review_workers
 
 
+try:
+    BUILD_REVISION = (
+        (Path(__file__).resolve().parent.parent / ".build-revision").read_text(encoding="ascii").strip() or None
+    )
+except FileNotFoundError:
+    BUILD_REVISION = None
+
+
 class ReviewGZipMiddleware(GZipMiddleware):
     """显式绕过复核 SSE，不依赖部署的 Starlette 版本是否默认排除事件流。"""
 
@@ -111,9 +119,14 @@ def create_app() -> FastAPI:
         try:
             with SessionLocal() as db:
                 db.execute(text("SELECT 1"))
-            return {"status": "ok"}
+            payload = {"status": "ok"}
+            if BUILD_REVISION:
+                payload["revision"] = BUILD_REVISION
+            return JSONResponse(payload, headers={"Cache-Control": "no-store"})
         except Exception:
-            return JSONResponse({"status": "unavailable"}, status_code=503)
+            return JSONResponse(
+                {"status": "unavailable"}, status_code=503, headers={"Cache-Control": "no-store"}
+            )
 
     # ---------- 管理端静态资源（生产构建后自动挂载）----------
     admin_dist = Path(__file__).resolve().parent.parent / "admin-web" / "dist"
