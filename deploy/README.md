@@ -7,7 +7,7 @@ Secrets live in `/etc/race3/production.env` (root, mode 600), never in GitHub so
 The stack contains FastAPI plus the admin UI, MySQL 8 and go-captcha-service.
 Only `127.0.0.1:8000` is published. Cloudflare Tunnel forwards
 `backend.intellicoretech.cn` to that listener; the frontend Worker forwards `/api/*` and `/admin/*`.
-`/healthz` checks database connectivity; `/docs`, `/redoc` and `/openapi.json` are disabled in production.
+`/healthz` checks database connectivity and optionally reports its immutable build revision; `/docs`, `/redoc` and `/openapi.json` are disabled in production.
 
 Initial provisioning runs `scripts/bootstrap_production.py` against the new database.
 It imports the 3023-indicator catalogue from `deploy/indicators.xlsx`, copied from the frontend's
@@ -21,6 +21,14 @@ Automatic model training is disabled in production; train and verify models expl
 `Backend CI` runs MySQL-backed tests and builds/lints the admin UI. A successful main push
 triggers `Deploy production` for the exact tested SHA. Deployment has a concurrency lock and
 waits for health checks. The SSH key is restricted to the deployment wrapper; the host key is pinned.
+
+To observe public revision parity without gating deployment, set the repository Actions
+variable `OBSERVE_BACKEND_REVISION` to `true`. The separate, non-blocking job is off by
+default; it warns on missing, stale or unobservable revisions and skips superseded runs.
+The marker is optional, so older installed SSH wrappers keep deploying unchanged.
+To populate the marker, verify that the host invokes the reviewed `deploy-backend.sh` or
+coordinate updating its separately installed copy. Do not make revision parity a deployment
+gate until observation confirms it on production builds.
 
 GitHub production environment/repository configuration:
 

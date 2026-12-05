@@ -33,3 +33,50 @@ jobs:
           printf '%s\n' "$SERVER_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/deploy ~/.ssh/known_hosts
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -i ~/.ssh/deploy "$SERVER_USER@$SERVER_HOST" "deploy-backend.sh main $REVISION"
+  observe-revision:
+    needs: deploy
+    if: vars.OBSERVE_BACKEND_REVISION == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    continue-on-error: true
+    steps:
+      - name: Observe the revision serving the public backend
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$REVISION" =~ ^[a-f0-9]{40}$ ]]; then
+            echo '::warning::Backend revision observation skipped: expected revision is missing.'
+            exit 0
+          fi
+          if ! latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha'); then
+            echo '::warning::Backend revision observation skipped: could not confirm current main.'
+            exit 0
+          fi
+          if [[ "$latest" != "$REVISION" ]]; then
+            echo '::notice::Backend revision observation skipped: main has advanced.'
+            exit 0
+          fi
+          state=unavailable
+          for attempt in 1 2 3; do
+            if response=$(curl --fail --silent --show-error --max-time 8 \
+              "https://assess-api.feichuan.ltd/healthz?check=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"); then
+              if observed=$(jq -er 'select(.status == "ok") | (.revision // "") | strings' <<< "$response"); then
+                if [[ "$observed" == "$REVISION" ]]; then
+                  echo '::notice::Public backend reports the expected build revision.'
+                  exit 0
+                elif [[ -z "$observed" ]]; then
+                  state=missing
+                else
+                  state=mismatch
+                fi
+              else
+                state=invalid
+              fi
+            else
+              state=unavailable
+            fi
+            if [[ "$attempt" != 3 ]]; then sleep 2; fi
+          done
+          echo "::warning::Public backend revision observation: $state (not a deployment gate)."

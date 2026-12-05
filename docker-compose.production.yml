@@ -25,7 +25,10 @@ services:
     healthcheck: { disable: true }
     logging: *logging
   backend:
-    build: .
+    build:
+      context: .
+      args:
+        RACE3_BUILD_REVISION: ${RACE3_BUILD_REVISION:-}
     restart: unless-stopped
     depends_on:
       mysql: { condition: service_healthy }

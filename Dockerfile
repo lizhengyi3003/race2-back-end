@@ -30,6 +30,10 @@ COPY --from=admin-build /admin/dist ./admin-web/dist
 # 数据目录
 RUN mkdir -p data/models data/samples
 
+# Optional, immutable provenance supplied by the production deployment wrapper.
+ARG RACE3_BUILD_REVISION=""
+RUN printf '%s\n' "$RACE3_BUILD_REVISION" > /app/.build-revision
+
 EXPOSE 8000
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
