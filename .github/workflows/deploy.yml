@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 25
     environment:
       name: production
-      url: https://intellicoretech.cn/admin/
+      url: https://assess.feichuan.ltd/admin/
     steps:
       - name: Deploy the tested revision over verified SSH
         env:
@@ -36,7 +36,7 @@ jobs:
       - name: Verify the public origin and API gateway
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --max-time 15 --retry 4 --retry-all-errors https://backend.intellicoretech.cn/healthz |
+          curl --fail --silent --show-error --max-time 15 --retry 4 --retry-all-errors https://assess-api.feichuan.ltd/healthz |
             jq -e '.status == "ok" and .service == null'
-          curl --fail --silent --show-error --max-time 15 --retry 4 --retry-all-errors https://intellicoretech.cn/api/v1/dashboard/stats |
+          curl --fail --silent --show-error --max-time 15 --retry 4 --retry-all-errors https://assess.feichuan.ltd/api/v1/dashboard/stats |
             jq -e '.code == 200 and (.data.totalAssess | type == "number")'
