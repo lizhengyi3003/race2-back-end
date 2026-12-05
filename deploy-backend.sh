@@ -19,6 +19,7 @@ if [[ $revision != $(git rev-parse origin/main) ]]; then
   exit 0
 fi
 git reset --hard "$revision"
+export RACE3_BUILD_REVISION="$revision"
 compose=(docker compose --env-file /etc/race3/production.env -f docker-compose.production.yml)
 "${compose[@]}" build backend
 "${compose[@]}" up -d go-captcha-service
