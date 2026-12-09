@@ -6,7 +6,7 @@ import json
 import logging
 import time
 
-import httpx
+import httpx2
 from jiter import from_json
 from openai import APIConnectionError, APIResponseValidationError, APIStatusError, APITimeoutError, AsyncOpenAI
 from pydantic import ValidationError
@@ -203,7 +203,7 @@ class ReviewWorkers:
             logger.info("AI review record=%s attempt=%s saved=%s", claim["record_id"], claim["attempt_id"], saved)
         except (TimeoutError, APITimeoutError):
             await self._update(claim, error="timeout", retryable=True)
-        except (APIConnectionError, httpx.TransportError):
+        except (APIConnectionError, httpx2.TransportError):
             await self._update(claim, error="upstream_transient", retryable=True)
         except APIStatusError as exc:
             temporary = exc.status_code in (408, 409, 429) or exc.status_code >= 500
