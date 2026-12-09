@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 25
     environment:
       name: production
-      url: https://intellicoretech.cn/admin/
+      url: https://assess.feichuan.ltd/admin/
     steps:
       - name: Deploy the tested revision over verified SSH
         env:
