@@ -6,7 +6,7 @@
 fastapi>=0.143.2,<0.144.0
 # OpenTelemetry API 1.46.0 breaks FastAPI's positional get_logger call; 1.46.1 restores it.
 opentelemetry-api>=1.45.3,!=1.46.0,<1.47.0
-uvicorn[standard]>=0.30.0,<1.0.0
+uvicorn[standard]>=0.55.0,<1.0.0
 
 # 数据访问
 SQLAlchemy>=2.0.30,<3.0.0
