@@ -1,3 +1,6 @@
+> **版本定位：当前维护仓库。** 文档中的 `race3` 是本地工作区名称，GitHub 仓库沿用 `race2-*`。
+> 线上入口为 `assess.feichuan.ltd`；Cloudflare Worker 沿用 `race-fore-end` 名称，不能根据 Worker 名称推断它由旧仓库发布。2026-12-12 盘点未取得线上静态资产对应的源码 SHA，当前 main 不等同于已部署版本。
+
 # 涉农信贷风险智能评估系统 · 后端管理平台
 
 > 2026-11-10 生产部署：使用 race2-back-end 仓库、`/srv/race3/backend` 目录和独立 `docker-compose.production.yml`。生产配置、首次初始化和自动部署见 [deploy/README.md](deploy/README.md)。以下默认 Compose 和端口说明用于本地开发，不能代替生产配置。
