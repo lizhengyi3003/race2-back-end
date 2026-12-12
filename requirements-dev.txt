@@ -3,7 +3,7 @@
 -r requirements.txt
 
 # 测试
-pytest>=8.3.3,<10.0.0
+pytest>=9.2.0,<10.0.0
 # 当前 Starlette TestClient 使用 httpx2，普通 httpx 已进入弃用兼容路径。
 httpx2>=2.16.0,<3.0.0
 
@@ -18,4 +18,4 @@ matplotlib>=3.9.0,<4.0.0
 lightgbm>=4.7.0,<4.8.0
 
 # 代码质量
-ruff>=0.16.0,<0.18.0
+ruff>=0.17.6,<0.18.0
