@@ -1,5 +1,20 @@
 """认证接口测试"""
 
+from app.core.security import create_access_token, decode_token
+
+
+def test_access_token_preserves_identity_and_role():
+    token = create_access_token("reviewer", role="user")
+    claims = decode_token(token)
+    assert claims["sub"] == "reviewer"
+    assert claims["role"] == "user"
+    assert isinstance(claims["exp"], int)
+
+
+def test_decode_token_rejects_expired_or_invalid_tokens():
+    assert decode_token(create_access_token("reviewer", expires_minutes=-1)) is None
+    assert decode_token("invalid") is None
+
 
 def test_login_success(client):
     r = client.post("/api/v1/auth/login", json={"username": "admin", "password": "admin123"})
