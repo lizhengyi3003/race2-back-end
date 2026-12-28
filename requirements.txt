@@ -3,7 +3,7 @@
 # 当前接口使用 JSON，无表单/文件上传，因此无需 python-multipart。
 
 # Web 框架与 ASGI 服务
-fastapi>=0.168.3,<0.169.0
+fastapi>=0.168.4,<0.169.0
 # OpenTelemetry API 1.46.0 breaks FastAPI's positional get_logger call; 1.46.1 restores it.
 opentelemetry-api>=1.45.3,!=1.46.0,<1.47.0
 uvicorn[standard]>=0.58.0,<1.0.0
